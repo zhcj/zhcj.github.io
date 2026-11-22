@@ -43,16 +43,16 @@ useradd -U -r -M -s /bin/nologin -d /usr/local/pgsql postgres
 echo "密码" | passwd --stdin postgres</pre>
 <p>安装依赖</p>
 <pre>dnf install pam-devel readline-devel libxslt-devel openssl-devel systemd-devel -y
-#postgresql-18
+#postgresql-18/19
 dnf install bison flex perl-lib -y</pre>
 <p>#ubuntu</p>
 <pre>apt install libreadline-dev zlib1g-dev libcrypto++-dev libssl-dev libpam0g-dev libxml2-dev libxslt1-dev libsystemd-dev gettext -y</pre>
 <p>下载</p>
-<pre>wget https://ftp.postgresql.org/pub/source/v18.6/postgresql-18.6.tar.bz2</pre>
+<pre>wget https://ftp.postgresql.org/pub/source/v18.6/postgresql-19.0.tar.bz2</pre>
 <p>解压</p>
-<pre>tar xvf postgresql-18.6.tar.bz2</pre>
+<pre>tar xvf postgresql-19.0.tar.bz2</pre>
 <p>编译</p>
-<pre>cd postgresql-18.6
+<pre>cd postgresql-19.0
 ./configure --prefix=/usr/local/pgsql --with-system-tzdata=/usr/share/zoneinfo --disable-debug --with-icu --without-gssapi --with-pam --without-perl --without-python --with-readline --with-openssl --with-systemd --without-tcl --with-libxml --with-libxslt --with-zlib --enable-nls='zh_CN'
 make -j5
 make install</pre>
@@ -126,13 +126,13 @@ systemctl enable pgsql</pre>
 <pre>useradd -U -r -M -s /bin/false www</pre>
 <p>下载</p>
 <pre>cd /data/source
-wget http://nginx.org/download/nginx-1.31.8.tar.gz
+wget http://nginx.org/download/nginx-1.31.9.tar.gz
 </pre>
 <p>解压</p>
-<pre>tar xvf nginx-1.31.8.tar.gz
+<pre>tar xvf nginx-1.31.9.tar.gz
 </pre>
 <p>编译</p>
-<pre>cd nginx-1.31.8
+<pre>cd nginx-1.31.9
 ./configure --prefix=/usr/local/nginx --user=www --group=www --pid-path=/run/nginx.pid --lock-path=/run/nginx.lock --http-client-body-temp-path=/tmp/client --http-proxy-temp-path=/tmp/proxy --http-fastcgi-temp-path=/tmp/fastcgi --http-uwsgi-temp-path=/tmp/uwsgi --http-scgi-temp-path=/tmp/scgi --http-log-path=/usr/local/nginx/log/access.log --error-log-path=/usr/local/nginx/log/error.log --with-http_ssl_module --with-http_v2_module --with-http_v3_module --with-http_stub_status_module --with-http_realip_module --with-stream_ssl_module --with-stream_realip_module
 make -j5
 make install</pre>
@@ -214,13 +214,13 @@ firewall-cmd --reload</pre>
 <pre>useradd -U -r -M -s /bin/false www</pre>
 <p>下载</p>
 <pre>cd /data/source
-wget https://openresty.org/download/openresty-1.27.1.2.tar.gz
+wget https://openresty.org/download/openresty-1.31.8.1.tar.gz
 </pre>
 <p>解压</p>
-<pre>tar xvf openresty-1.27.1.2.tar.gz
+<pre>tar xvf openresty-1.31.8.1.tar.gz
 </pre>
 <p>编译</p>
-<pre>cd openresty-1.27.1.2
+<pre>cd openresty-1.31.8.1
 ./configure --prefix=/usr/local/openresty --user=www --group=www --pid-path=/run/nginx.pid --lock-path=/run/nginx.lock --http-client-body-temp-path=/tmp/client --http-proxy-temp-path=/tmp/proxy --http-fastcgi-temp-path=/tmp/fastcgi --http-uwsgi-temp-path=/tmp/uwsgi --http-scgi-temp-path=/tmp/scgi --with-http_v2_module --with-http_v3_module --with-http_realip_module --with-http_stub_status_module --with-stream_realip_module --with-http_postgres_module --with-pg_config=/usr/local/pgsql/bin/pg_config --sbin-path=/usr/local/openresty/sbin/nginx --conf-path=/usr/local/openresty/conf/nginx.conf 
 make -j5
 make install</pre>
@@ -305,9 +305,9 @@ systemctl start php-fpm</pre>
 #ubuntu
 #apt install pkg-config libcurl4-gnutls-dev libpng-dev libwebp-dev libjpeg-dev libxpm-dev libfreetype6-dev libonig-dev libzip-dev libsqlite3-dev
 cd /data/source
-wget http://www.php.net/distributions/php-8.5.12.tar.xz
-tar xvf php-8.5.12.tar.xz
-cd php-8.5.12
+wget http://www.php.net/distributions/php-8.6.0.tar.xz
+tar xvf php-8.6.0.tar.xz
+cd php-8.6.0
 ./configure --prefix=/usr/local/php --enable-fpm --with-fpm-systemd --with-pear --with-fpm-user=www --with-fpm-group=www --with-config-file-path=/usr/local/php --with-config-file-scan-dir=/usr/local/php/lib/php/extensions --enable-mbstring --with-gettext --with-curl --enable-mysqlnd --with-mysqli --with-pdo-mysql --disable-phpdbg --with-zlib --enable-calendar --enable-exif --enable-ftp --enable-soap --enable-bcmath --enable-sockets --with-openssl --enable-pcntl --with-pgsql --with-pdo-pgsql --with-zip --enable-gd --with-webp --with-jpeg --with-xpm --with-freetype
 #有ldap参数时：--with-ldap --with-ldap-sasl
 #ln -sf /usr/lib64/libldap* /usr/lib/
@@ -339,12 +339,20 @@ echo "opcache.jit_buffer_size=64M" >> /usr/local/php/php.ini
 php -i|grep -i jit
 #pie安装php模块（最简单的方法）
 pie install phpredis/phpredis
+#源码安装php-redis
+git clone https://github.com/phpredis/phpredis
+cd phpredis
+phpize
+./configure
+make -j5
+make install
+echo "extension=redis" >> /usr/local/php/lib/php/extensions/redis.ini
 </pre>
 #编译安装ImageMagick
 <pre>
-wget https://imagemagick.org/download/ImageMagick-6.9.13-38.tar.xz
-tar xvf ImageMagick-6.9.13-38.tar.xz
-cd ImageMagick-6.9.13-38
+wget https://imagemagick.org/download/ImageMagick-6.9.13-61.tar.xz
+tar xvf ImageMagick-6.9.13-61.tar.xz
+cd ImageMagick-6.9.13-61
 ./configure --disable-openmp --disable-hdri --with-quantum-depth=8
 make -j5
 make install
@@ -357,9 +365,9 @@ systemctl enable memcached
 </pre>
 #编译安装memcached
 <pre>
-wget https://www.memcached.org/files/memcached-1.6.40.tar.gz
-tar xvf memcached-1.6.40.tar.gz
-cd memcached-1.6.40
+wget https://www.memcached.org/files/memcached-1.6.45.tar.gz
+tar xvf memcached-1.6.45.tar.gz
+cd memcached-1.6.45
 ./configure --prefix=/usr/local/memcached
 make -j5
 make install
