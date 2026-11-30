@@ -297,11 +297,11 @@ firewall-cmd --reload</pre>
 <pre>dnf install yum-utils
 dnf install http://rpms.remirepo.net/enterprise/remi-release-9.rpm
 dnf-config-manager --enable remi-php84
-dnf install php-fpm php-opcache php-gd php-pg php-cli php-mbstring php-xml php-pecl-zip php-intl php-ldap php-smbclient php-imap php-exif php-gmp php-redis php-imagick
+dnf install php-fpm php-opcache php-gd php-pg php-cli php-mbstring php-xml php-pecl-zip php-intl php-smbclient php-imap php-exif php-gmp php-redis php-imagick
 systemctl enable php-fpm
 systemctl start php-fpm</pre>
 <p><b>4.2、编译安装PHP</b></p>
-<pre>dnf install autoconf libxml2-devel gd-devel libcurl-devel openldap-devel libpng-devel libjpeg-devel libXpm-devel freetype-devel oniguruma-devel libwebp-devel libsq3-devel libzip-devel -y
+<pre>dnf install autoconf libxml2-devel gd-devel libcurl-devel libpng-devel libjpeg-devel libXpm-devel freetype-devel oniguruma-devel libwebp-devel libsq3-devel libzip-devel -y
 #ubuntu
 #apt install pkg-config libcurl4-gnutls-dev libpng-dev libwebp-dev libjpeg-dev libxpm-dev libfreetype6-dev libonig-dev libzip-dev libsqlite3-dev
 cd /data/source
@@ -309,9 +309,6 @@ wget http://www.php.net/distributions/php-8.6.0.tar.xz
 tar xvf php-8.6.0.tar.xz
 cd php-8.6.0
 ./configure --prefix=/usr/local/php --enable-fpm --with-fpm-systemd --with-pear --with-fpm-user=www --with-fpm-group=www --with-config-file-path=/usr/local/php --with-config-file-scan-dir=/usr/local/php/lib/php/extensions --enable-mbstring --with-gettext --with-curl --enable-mysqlnd --with-mysqli --with-pdo-mysql --disable-phpdbg --with-zlib --enable-calendar --enable-exif --enable-ftp --enable-soap --enable-bcmath --enable-sockets --with-openssl --enable-pcntl --with-pgsql --with-pdo-pgsql --with-zip --enable-gd --with-webp --with-jpeg --with-xpm --with-freetype
-#有ldap参数时：--with-ldap --with-ldap-sasl
-#ln -sf /usr/lib64/libldap* /usr/lib/
-#ln -sf /usr/lib64/liblber* /usr/lib/
 make -j5
 make install
 ln -sf /usr/local/php/bin/* /usr/local/bin/
